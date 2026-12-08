@@ -1,5 +1,6 @@
 name: Import site files
 
+# Mirrors the published K2 site into this repository.
 on:
   push:
     branches: [main]
