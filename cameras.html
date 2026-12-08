@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Public Cameras — WORLD EYE</title>
+<meta name="description" content="Browse the World Eye camera directory: real locations, with sources connected only when an owner authorises one." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2213%22 fill=%22%23031019%22 stroke=%22%2346d9ff%22 stroke-width=%222%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%225%22 fill=%22%2346d9ff%22/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="styles.css?v=3" />
+<link rel="stylesheet" href="hud.css?v=3" />
+<link rel="stylesheet" href="cameras.css?v=3" />
+</head>
+<body class="page-grid">
+
+<div class="aurora" aria-hidden="true">
+  <span class="blob b1"></span>
+  <span class="blob b2"></span>
+  <span class="blob b3"></span>
+</div>
+
+<header class="topbar">
+  <a class="brand" href="index.html" aria-label="World Eye home">
+    <span class="brand-mark"></span>
+    <span class="brand-text">WORLD<span>EYE</span></span>
+  </a>
+
+  <nav class="nav">
+    <a class="navlink" href="index.html">Explore</a>
+    <a class="navlink is-active" href="cameras.html" aria-current="page">Public Cameras</a>
+    <button class="navlink" data-nav="connect">Connect Camera</button>
+    <button class="navlink" data-nav="about">About</button>
+  </nav>
+
+  <div class="auth">
+    <button class="btn ghost" data-nav="login">Log in</button>
+    <button class="btn primary" data-nav="register">Register</button>
+    <div class="mobile-tools">
+      <button class="icon-btn" id="toggleLeft" aria-label="Open filters">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<aside class="side left page-filters" id="leftPanel">
+  <div class="panel-head">
+    <p class="eyebrow">Refine</p>
+    <button class="panel-close" data-close="left" aria-label="Close panel">✕</button>
+  </div>
+
+  <div class="search-wrap">
+    <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+    <input id="searchInput" type="text" placeholder="Camera, city or country…" autocomplete="off" spellcheck="false" aria-label="Search cameras" />
+    <button id="searchClear" class="search-go" aria-label="Clear search" hidden>✕</button>
+  </div>
+
+  <div class="field">
+    <label for="countrySelect">Country</label>
+    <select id="countrySelect"><option value="">All countries</option></select>
+  </div>
+
+  <div class="field">
+    <label for="citySelect">City</label>
+    <select id="citySelect"><option value="">All cities</option></select>
+  </div>
+
+  <div class="field">
+    <label>Category</label>
+    <div class="chips" id="categoryChips"></div>
+  </div>
+
+  <div class="field">
+    <label>Availability</label>
+    <div class="segmented" id="availability">
+        <button data-avail="all" class="on">All</button>
+        <button data-avail="available">Online</button>
+      </div>
+  </div>
+
+  <button class="btn ghost wide" id="clearFilters">Clear filters</button>
+
+  <p class="panel-note">
+    Every camera on this page is live: New York City's public traffic cameras. Open one to see its current picture, refreshed every few seconds.
+  </p>
+</aside>
+
+<main class="page-main">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">Public cameras</p>
+      <h1>Cameras anyone can watch</h1>
+      <p class="page-sub" id="pageSub">Live traffic cameras from all five boroughs of New York City, refreshed as you watch.</p>
+    </div>
+    <div class="page-count">
+      <span class="count-num" id="gridCount">0</span>
+      <span class="count-label" id="gridCountLabel">cameras</span>
+      <span class="count-fine" id="gridVerified">0 verified</span>
+    </div>
+  </div>
+
+  <div class="card-grid" id="grid"></div>
+
+  <div class="grid-empty" id="gridEmpty" hidden>
+    <div class="empty-glyph"></div>
+    <p>No cameras match these filters</p>
+    <span>Try another country, clear the search, or widen the availability filter.</span>
+    <button class="btn primary" id="emptyClear">Clear filters</button>
+  </div>
+
+  <p class="page-foot">
+    WORLD EYE lists cameras only from authorised public sources or from owners who have proven control of their own camera.
+    It never scans the internet for private cameras.
+  </p>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/data/cameras-data.js?v=3"></script>
+<script src="cameras.js?v=3"></script>
+</body>
+</html>

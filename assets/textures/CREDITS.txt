@@ -1,0 +1,19 @@
+WORLD EYE — texture credits
+
+earth-8k-day.jpg — 8192 × 4096 Earth day map
+  Source: Solar System Scope (solarsystemscope.com/textures), built from NASA
+          Blue Marble imagery. Original file via Wikimedia Commons:
+          https://commons.wikimedia.org/wiki/File:Solarsystemscope_texture_8k_earth_daymap.jpg
+  Licence: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+  Changes: colour graded for the World Eye palette (oceans cooled toward deep
+           teal, mild desaturation, slightly deepened mid-tones), re-encoded at
+           quality 92. Regrade from the unmodified original at the URL above.
+
+earth-topology.png — relief/bump map
+  Source: three-globe example assets (derived from NASA elevation data).
+
+night-sky.png — starfield background
+  Source: three-globe example assets.
+
+If this ships publicly, the CC BY attribution above must stay in the product
+(an About or credits surface), not only in this file.

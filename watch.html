@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Camera viewer — WORLD EYE</title>
+<meta name="description" content="Live view from a public traffic camera in New York City, refreshed every few seconds." />
+<link rel="stylesheet" href="styles.css?v=3" />
+<link rel="stylesheet" href="hud.css?v=3" />
+<link rel="stylesheet" href="watch.css?v=3" />
+</head>
+<body class="page-watch">
+
+<div class="aurora" aria-hidden="true">
+  <span class="blob b1"></span>
+  <span class="blob b2"></span>
+  <span class="blob b3"></span>
+</div>
+
+<header class="topbar">
+  <a class="brand" href="index.html" aria-label="World Eye home">
+    <span class="brand-mark"></span>
+    <span class="brand-text">WORLD<span>EYE</span></span>
+  </a>
+
+  <nav class="nav">
+    <a class="navlink" href="index.html">Explore</a>
+    <a class="navlink is-active" href="cameras.html">Public Cameras</a>
+    <button class="navlink" data-nav="connect">Connect Camera</button>
+    <button class="navlink" data-nav="about">About</button>
+  </nav>
+
+  <div class="auth">
+    <button class="btn ghost" data-nav="login">Log in</button>
+    <button class="btn primary" data-nav="register">Register</button>
+  </div>
+</header>
+
+<main class="watch-main">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href="cameras.html">Public cameras</a>
+    <span>/</span>
+    <span id="crumbName">Camera</span>
+  </nav>
+
+  <div class="watch-grid">
+    <section class="stage">
+      <div class="player-shell" id="playerShell">
+        <div class="player-surface" id="playerSurface"></div>
+
+
+        <div class="player-hud">
+          <span class="hud-chip" id="hudSource">No source</span>
+          <span class="hud-chip mono" id="hudCoords">—</span>
+        </div>
+
+        <button class="hud-btn" id="fsBtn" aria-label="Enter fullscreen" title="Fullscreen">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M20 9V4h-5M4 15v5h5"/></svg>
+        </button>
+
+        <div class="player-overlay" id="playerOverlay">
+          <div class="overlay-inner" id="overlayInner"></div>
+        </div>
+      </div>
+
+      <div class="status-strip" id="statusStrip">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">Preparing player</span>
+        <span class="status-sep"></span>
+        <span class="muted" id="statusMeta">No playback session</span>
+        <span class="status-right" id="statusRight">—</span>
+      </div>
+    </section>
+
+    <aside class="info-panel">
+      <div class="info-head">
+        <p class="eyebrow">Camera detail</p>
+        <span class="tag-sample" id="recordTag">Live camera</span>
+      </div>
+
+      <div class="detail-top">
+        <span class="pill" id="dStatus">—</span>
+      </div>
+
+      <h1 id="dName">Camera</h1>
+      <p class="detail-place" id="dPlace">—</p>
+
+      <dl class="facts">
+        <div><dt>Country</dt><dd id="dCountry">—</dd></div>
+        <div><dt>City</dt><dd id="dCity">—</dd></div>
+        <div><dt>Coordinates</dt><dd id="dCoords" class="mono">—</dd></div>
+        <div><dt>Category</dt><dd id="dCategory">—</dd></div>
+        <div><dt>Availability</dt><dd id="dAvail">—</dd></div>
+        <div><dt>Access</dt><dd id="dAccess">—</dd></div>
+        <div><dt>Stream</dt><dd id="dStream">Not connected</dd></div>
+      </dl>
+
+      <div class="info-actions">
+        <a class="btn primary wide" id="globeLink" href="index.html">Find on globe</a>
+        <button class="btn ghost wide" id="signalBtn">Refresh image</button>
+        <button class="btn ghost wide" id="favBtn">Favourite</button>
+        <button class="btn ghost wide" id="reportBtn">Report an issue</button>
+      </div>
+
+      <p class="panel-note tight" id="honestyNote">
+        Live image, refreshed every 4 seconds from the camera network.
+      </p>
+
+      <div class="about-block">
+        <h2>How this player works</h2>
+        <p>
+          The image on this page is the camera’s current picture, fetched through this site’s own relay
+          and replaced every four seconds. The status strip says when the last one arrived.
+        </p>
+        <p>
+          The cameras belong to the City of New York’s public traffic network. Nothing is simulated: when
+          a camera is down you get a warning and a retry, never a stand-in picture.
+        </p>
+        <p>
+          Cameras from other cities will appear here once their operators publish feeds this build is
+          allowed to use.
+      </div>
+    </aside>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/data/cameras-data.js?v=3"></script>
+<script src="watch.js?v=3"></script>
+</body>
+</html>

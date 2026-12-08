@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>WORLD EYE — The planet, moment by moment</title>
+<meta name="description" content="Live layers over a 3D Earth: aircraft, earthquakes, weather, the ISS and world headlines, plus a camera directory." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2213%22 fill=%22%23031019%22 stroke=%22%2346d9ff%22 stroke-width=%222%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%225%22 fill=%22%2346d9ff%22/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="styles.css?v=3" />
+<link rel="stylesheet" href="hud.css?v=3" />
+</head>
+<body>
+
+<div class="aurora" aria-hidden="true">
+  <span class="blob b1"></span>
+  <span class="blob b2"></span>
+  <span class="blob b3"></span>
+</div>
+
+<div id="globe" aria-label="Interactive 3D Earth"></div>
+<div class="vignette" aria-hidden="true"></div>
+<!-- ── HUD chrome ──────────────────────────────────────────── -->
+<div class="hud" aria-hidden="true">
+  <span class="hud-bracket tl"></span>
+  <span class="hud-bracket tr"></span>
+  <span class="hud-bracket bl"></span>
+  <span class="hud-bracket br"></span>
+  <div class="hud-rings"><span></span><span></span></div>
+  <div class="hud-reticle"><i></i><b></b></div>
+  <div class="hud-scan"></div>
+  <div class="hud-ruler left"></div>
+  <div class="hud-ruler right"></div>
+  <div class="hud-compass">
+    <span class="c-n">N</span><span class="c-e">E</span><span class="c-s">S</span><span class="c-w">W</span>
+    <i class="c-needle"></i>
+  </div>
+  <div class="hud-telemetry">
+    <span class="hud-tele"><em>UTC</em><b id="hudClock">--:--:--</b></span>
+    <span class="hud-tele"><em>LAT</em><b id="hudLat">--.--</b></span>
+    <span class="hud-tele"><em>LON</em><b id="hudLng">--.--</b></span>
+    <span class="hud-tele"><em>ALT</em><b id="hudAlt">--</b></span>
+    <span class="hud-tele"><em>TRACKED</em><b id="hudTracked">0</b></span>
+    <span class="hud-tele"><em>LINK</em><b id="hudLink">ONLINE</b></span>
+  </div>
+</div>
+
+
+<div id="loader" class="loader">
+  <div class="loader-core"></div>
+  <p>Initialising visual core</p>
+</div>
+
+<header class="topbar">
+  <a class="brand" href="#" aria-label="World Eye home">
+    <span class="brand-mark"></span>
+    <span class="brand-text">WORLD<span>EYE</span></span>
+  </a>
+
+  <nav class="nav" id="nav">
+    <button class="navlink is-active" data-nav="explore">Explore</button>
+    <a class="navlink" href="cameras.html">Public Cameras</a>
+    <button class="navlink" data-nav="connect">Connect Camera</button>
+    <button class="navlink" data-nav="about">About</button>
+  </nav>
+
+  <div class="auth">
+    <button class="voice-btn" id="voiceBtn" aria-label="Voice control" aria-pressed="false" title="Voice control (V)">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="9" y="3" width="6" height="11" rx="3"/>
+        <path d="M5.5 11.5a6.5 6.5 0 0013 0"/>
+        <path d="M12 18v3"/>
+      </svg>
+      <span class="voice-dot"></span>
+      <em id="voiceState">VOICE</em>
+    </button>
+    <button class="btn ghost" data-nav="login">Log in</button>
+    <button class="btn primary" data-nav="register">Register</button>
+    <div class="mobile-tools">
+      <button class="icon-btn" id="toggleLeft" aria-label="Open search filters">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+      </button>
+      <button class="icon-btn" id="toggleRight" aria-label="Open camera details">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ── LEFT: discovery / filters ───────────────────────────── -->
+<aside class="side left" id="leftPanel">
+  <div class="panel-head">
+    <p class="eyebrow">Global discovery</p>
+    <button class="panel-close" data-close="left" aria-label="Close panel">✕</button>
+  </div>
+
+  <div class="layer-rail" id="layerRail" role="group" aria-label="World layer">
+    <button class="layer-pill on" data-layer="cameras"><i class="lp-dot"></i>Cameras</button>
+    <button class="layer-pill" data-layer="flights"><i class="lp-dot"></i>Flights</button>
+    <button class="layer-pill" data-layer="news"><i class="lp-dot"></i>News</button>
+    <button class="layer-pill" data-layer="quakes"><i class="lp-dot"></i>Quakes</button>
+    <button class="layer-pill" data-layer="weather"><i class="lp-dot"></i>Weather</button>
+    <button class="layer-pill" data-layer="iss"><i class="lp-dot"></i>ISS</button>
+  </div>
+
+  <div class="search-wrap">
+    <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+    <input id="searchInput" type="text" placeholder="Country, city or camera…" autocomplete="off" spellcheck="false" aria-label="Search" />
+    <button id="searchGo" class="search-go" aria-label="Search">↵</button>
+    <ul class="suggestions" id="suggestions" hidden></ul>
+  </div>
+
+  <div id="cameraFilters">
+    <div class="field">
+      <label for="countrySelect">Country</label>
+      <select id="countrySelect"><option value="">All countries</option></select>
+    </div>
+
+    <div class="field">
+      <label for="citySelect">City</label>
+      <select id="citySelect"><option value="">All cities</option></select>
+    </div>
+
+    <div class="field">
+      <label>Category</label>
+      <div class="chips" id="categoryChips"></div>
+    </div>
+
+    <div class="field">
+      <label>Show</label>
+      <div class="segmented" id="availability">
+        <button data-avail="all" class="on">All</button>
+        <button data-avail="available">Online</button>
+      </div>
+    </div>
+
+    <p class="panel-note">
+    Every camera here is live: New York City's public traffic cameras, refreshed every few seconds when you open one.
+    </p>
+  </div>
+
+  <div id="layerInfo" class="layer-info" hidden>
+    <p class="layer-blurb" id="layerBlurb"></p>
+    <p class="feed-status is-loading" id="layerStatus"><i class="feed-dot"></i>Fetching live data…</p>
+    <div class="layer-legend" id="layerLegend"></div>
+    <p class="layer-source">Source · <span id="layerSource">—</span></p>
+  </div>
+
+  <div class="results">
+    <span id="resultCount">0 cameras</span>
+    <span class="dot-sep"></span>
+    <span class="muted">in view</span>
+  </div>
+</aside>
+
+<!-- ── RIGHT: selected camera ──────────────────────────────── -->
+<aside class="side right" id="rightPanel">
+  <div class="panel-head">
+    <p class="eyebrow">Selection</p>
+    <button class="panel-close" data-close="right" aria-label="Close panel">✕</button>
+  </div>
+
+  <div id="detailEmpty" class="empty">
+    <div class="empty-glyph"></div>
+    <p>Select anything on the globe</p>
+    <span>Cameras, aircraft, headlines, quakes, weather and the station open here.</span>
+
+    <div class="hud-links">
+      <p class="hud-links-head"><i></i>Active links</p>
+      <ul id="hudLinks">
+        <li data-link="cameras"><b>Cameras</b><em>NYC DOT</em></li>
+        <li data-link="flights"><b>Flights</b><em>ADS-B network</em></li>
+        <li data-link="news"><b>News</b><em>Wikipedia</em></li>
+        <li data-link="quakes"><b>Quakes</b><em>USGS</em></li>
+        <li data-link="weather"><b>Weather</b><em>Open-Meteo</em></li>
+        <li data-link="iss"><b>ISS</b><em>WhereTheISS.at</em></li>
+      </ul>
+    </div>
+  </div>
+
+  <div id="detail" class="detail" hidden>
+    <div class="detail-top">
+      <span class="pill" id="dStatus">—</span>
+      <button class="fav" id="favBtn" aria-label="Favourite camera">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.6l2.3 4.7 5.2.7-3.8 3.6 1 5.1-4.7-2.5-4.7 2.5 1-5.1L4.5 10l5.2-.7z"/></svg>
+      </button>
+    </div>
+
+    <h2 id="dName">—</h2>
+    <p class="detail-place" id="dPlace">—</p>
+
+    <dl class="facts" id="dFacts"></dl>
+
+    <div class="detail-actions" id="dActions"></div>
+
+    <p class="panel-note tight" id="dNote">Live feed detail.</p>
+  </div>
+</aside>
+
+<!-- ── BOTTOM STATUS BAR ───────────────────────────────────── -->
+<div class="bottombar">
+  <div class="cell">
+    <span class="cell-label">Country</span>
+    <span class="cell-value" id="bCountry">—</span>
+  </div>
+  <div class="cell">
+    <span class="cell-label">City</span>
+    <span class="cell-value" id="bCity">—</span>
+  </div>
+  <div class="cell">
+    <span class="cell-label">Coordinates</span>
+    <span class="cell-value mono" id="bCoords">—</span>
+  </div>
+  <div class="cell">
+    <span class="cell-label">Layer</span>
+    <span class="cell-value" id="bLayer">Cameras <em>· 23 directory entries</em></span>
+  </div>
+</div>
+
+<!-- ── voice control ──────────────────────────────────────── -->
+<div class="voice-console" id="voiceConsole" hidden>
+  <div class="vc-head">
+    <span class="vc-title"><i></i>Voice control <b id="voiceStatus">IDLE</b></span>
+    <div class="vc-tools">
+      <button class="vc-mini" id="voiceMute">Mute</button>
+      <button class="vc-x" id="voiceClose" aria-label="Close console">✕</button>
+    </div>
+  </div>
+
+  <div class="vc-log" id="voiceLog"></div>
+
+  <form class="vc-input" id="voiceForm" autocomplete="off">
+    <span class="vc-caret">›</span>
+    <input id="voiceText" placeholder="say or type: show flights · go to Tokyo · status" autocomplete="off" spellcheck="false" aria-label="Voice command" />
+    <button type="submit" aria-label="Run command">↵</button>
+  </form>
+
+  <div class="vc-hints">
+    <button data-cmd="show flights">Flights</button>
+    <button data-cmd="show earthquakes">Quakes</button>
+    <button data-cmd="show space station">ISS</button>
+    <button data-cmd="go to Tokyo">Go to Tokyo</button>
+    <button data-cmd="status report">Status</button>
+    <button data-cmd="help">Help</button>
+  </div>
+
+  <p class="vc-heard" id="voiceHeard"></p>
+</div>
+
+<div class="voice-caption" id="voiceCaption" aria-live="polite"></div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/vendor/globe.gl.min.js"></script>
+<script src="assets/data/cameras-data.js?v=3"></script>
+<script src="assets/js/feeds.js?v=3"></script>
+<script src="app.js?v=3"></script>
+<script src="voice.js?v=1"></script>
+</body>
+</html>
