@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════
-   WORLD EYE — voice control
+   K2 — voice control
 
    Speak (or type) a command and the console acts on it, then answers
    aloud. Speech recognition runs in the browser via the Web Speech
@@ -345,7 +345,7 @@
     if (!text) return;
     log('you', text);
 
-    const clean = text.toLowerCase().replace(/^(hey |ok |okay )?(jarvis|world eye|worldeye)[, ]*/i, '').replace(/[.?!]+$/, '').trim();
+    const clean = text.toLowerCase().replace(/^(hey |ok |okay )?(jarvis|k2|k 2|k two)[, ]*/i, '').replace(/[.?!]+$/, '').trim();
 
     if (!api.ready) {
       log('sys', 'The globe is still starting.');

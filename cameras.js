@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════
-   WORLD EYE — Public Cameras grid
+   K2 — Public Cameras grid
    Every card is a live camera from the city of New York's public
    traffic camera network, loaded through the same-origin relay.
    ═══════════════════════════════════════════════════════════ */
@@ -238,7 +238,7 @@ function wire() {
       }
       if (nav === 'about') {
         openModal(
-          'About World Eye',
+          'About K2',
           `<p>A global camera discovery surface built around one idea: the planet is easier to understand when you can look at it.</p>
            <p>Every card on this page is a live camera in New York City's public traffic network. Cameras from other cities will appear once their operators publish feeds this build may use.</p>`,
           'Placeholder content for the visual build.'

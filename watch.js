@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════
-   WORLD EYE — live camera viewer
+   K2 — live camera viewer
 
    Every camera on this page is a real camera: one of New York City's
    public traffic cameras. The image is re-fetched every few seconds
@@ -149,7 +149,7 @@ function renderCamera() {
   const tag = $('#recordTag');
   if (tag) tag.textContent = 'Live camera';
 
-  document.title = `${camera.name} — WORLD EYE`;
+  document.title = `${camera.name} — K2`;
 }
 
 /* ── loop ────────────────────────────────────────────────── */
@@ -244,7 +244,7 @@ function wireNav() {
       }
       if (nav === 'about') {
         openModal(
-          'About World Eye',
+          'About K2',
           `<p>A global view built around one idea: the planet is easier to understand when you can look at it.</p>
            <p>The camera layer is live — New York City's public traffic cameras, refreshed every few seconds. Earthquakes, flights, weather, the space station and world news come from their own public sources.</p>
            <p>Cameras are shown at one place because that is where this network operates; other cities publish under terms this build cannot yet honour.</p>`,

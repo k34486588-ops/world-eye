@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════
-   WORLD EYE — Edge deployment (Cloudflare Worker)
+   K2 — Edge deployment (Cloudflare Worker)
 
    The browser cannot call the ADS-B network or the city camera
    index directly (neither sends CORS headers), so this Worker
@@ -12,7 +12,7 @@
    Everything else falls through to the static assets.
    ═══════════════════════════════════════════════════════════════ */
 
-const UA = 'WorldEye/1.0 (public prototype; feed relay)';
+const UA = 'K2/1.0 (public prototype; feed relay)';
 
 /* Dense airspace regions, 250 nm each. */
 const REGIONS = [

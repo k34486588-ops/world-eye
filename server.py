@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-WORLD EYE — static file server + live feed relay.
+K2 — static file server + live feed relay.
 
 Why a relay exists: the ADS-B feed we use (adsb.fi community network) does not
 send CORS headers, so a browser cannot call it directly. This same-origin relay
@@ -32,7 +32,7 @@ REGIONS = [
 
 CACHE_TTL = 45          # seconds a merged snapshot stays fresh
 UPSTREAM_TIMEOUT = 20
-UA = 'WorldEye/1.0 (public prototype; feed relay; contact via site owner)'
+UA = 'K2/1.0 (public prototype; feed relay; contact via site owner)'
 
 _cache = {'at': 0.0, 'payload': None, 'error': None}
 _lock = threading.Lock()
@@ -214,5 +214,5 @@ class Handler(SimpleHTTPRequestHandler):
 
 if __name__ == '__main__':
     port = int(os.environ.get('PORT', '3000'))
-    print(f'WORLD EYE on http://0.0.0.0:{port}  (root: {ROOT})')
+    print(f'K2 on http://0.0.0.0:{port}  (root: {ROOT})')
     ThreadingHTTPServer(('0.0.0.0', port), Handler).serve_forever()

@@ -1,9 +1,9 @@
-# WORLD EYE
+# K2
 
 A live 3D Earth with a mission-control interface and voice control. Every layer is fed by a real
 public data source — nothing on the globe is sample data.
 
-![World Eye](docs/preview.png)
+![K2](docs/preview.png)
 
 ## Layers and where the data comes from
 
@@ -18,7 +18,11 @@ public data source — nothing on the globe is sample data.
 
 ## Interface
 
-- JARVIS-style HUD: angular panels, cyan telemetry strip, targeting reticle, compass ring, scan sweep.
+- All six layers draw on the globe at the same time and start by themselves — nothing has to be
+  switched on, clicked or asked for. The layer pills only show or hide a layer.
+- Aircraft glide between feed updates using their own reported heading and ground speed.
+- Live camera frames open inside the panel itself, refreshed every few seconds.
+- JARVIS-style HUD: angular panels, orange telemetry strip, targeting reticle, compass ring, scan sweep.
 - Live readouts: UTC clock, camera latitude/longitude/altitude, objects tracked, link health.
 - Voice control (`voice.js`): speak or type commands —
 

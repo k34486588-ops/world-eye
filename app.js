@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════
-   WORLD EYE — Explore homepage
+   K2 — Explore homepage
 
    Every layer is fed by a real public source:
      flights  adsb.fi community ADS-B (same-origin relay /api/flights)
@@ -32,37 +32,37 @@ const LAYERS = {
     label: 'Cameras', noun: 'camera', plural: 'cameras',
     blurb: 'Live traffic cameras across New York City, straight from the city’s Department of Transportation.',
     source: 'NYC DOT traffic cameras', live: true, interval: 180000, zoom: 0.35,
-    legend: [['#4fe3b0', 'Live camera']]
+    legend: [['#57e08f', 'Live camera']]
   },
   flights: {
     label: 'Flights', noun: 'aircraft', plural: 'aircraft',
     blurb: 'Aircraft transmitting ADS-B over the world this moment.',
     source: 'adsb.fi community network', live: true, interval: 45000, zoom: 1.4,
-    legend: [['#5fd8ff', 'In the air'], ['#4fe3b0', 'Low altitude']]
+    legend: [['#7fb2ff', 'In the air'], ['#57e08f', 'Low altitude']]
   },
   news: {
     label: 'News', noun: 'story', plural: 'stories',
     blurb: 'World events logged today and in the past two days, pinned where each report says.',
     source: 'Wikipedia — Current events', live: true, interval: 300000, zoom: 0.8,
-    legend: [['#8b6cff', 'Event location']]
+    legend: [['#b98cff', 'Event location']]
   },
   quakes: {
     label: 'Quakes', noun: 'event', plural: 'events',
     blurb: 'Earthquakes of magnitude 2.5 and above in the past day.',
     source: 'USGS earthquake catalogue', live: true, interval: 120000, zoom: 1.0,
-    legend: [['#ff8a60', 'M 6 and above'], ['#ffd166', 'M 5 to 6'], ['#5fd8ff', 'Below M 5']]
+    legend: [['#ff5a3a', 'M 6 and above'], ['#ffb15c', 'M 5 to 6'], ['#7fb2ff', 'Below M 5']]
   },
   weather: {
     label: 'Weather', noun: 'city', plural: 'cities',
     blurb: 'Current conditions across the world’s major cities.',
     source: 'Open-Meteo', live: true, interval: 600000, zoom: 1.0,
-    legend: [['#5fd8ff', 'At or below 0°'], ['#4fe3b0', '1° to 12°'], ['#ffd166', '13° to 22°'], ['#ff8a60', 'Above 22°']]
+    legend: [['#7fb2ff', 'At or below 0°'], ['#57e08f', '1° to 12°'], ['#ffb15c', '13° to 22°'], ['#ff5a3a', 'Above 22°']]
   },
   iss: {
     label: 'ISS', noun: 'position', plural: 'positions',
     blurb: 'The International Space Station, tracked live.',
     source: 'WhereTheISS.at', live: true, interval: 20000, zoom: 1.2,
-    legend: [['#ffd166', 'Station position']]
+    legend: [['#ffb15c', 'Station position']]
   }
 };
 
@@ -72,16 +72,17 @@ LIVE_LAYERS.forEach((key) => {
   feedState[key] = { rows: [], loading: false, error: null, updated: 0 };
 });
 
-let refreshTimer = null;
+const refreshTimers = new Map();
+const flightBase = new Map();
 
 const hexToRgba = (hex, a) => {
   const n = parseInt(hex.slice(1), 16);
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
 };
 
-const quakeTone = (mag) => (mag >= 6 ? '#ff8a60' : mag >= 5 ? '#ffd166' : '#5fd8ff');
-const tempTone = (t) => (t <= 0 ? '#5fd8ff' : t <= 12 ? '#4fe3b0' : t <= 22 ? '#ffd166' : '#ff8a60');
-const flightTone = (alt) => (alt !== null && alt < 2500 ? '#4fe3b0' : '#5fd8ff');
+const quakeTone = (mag) => (mag >= 6 ? '#ff5a3a' : mag >= 5 ? '#ffb15c' : '#7fb2ff');
+const tempTone = (t) => (t <= 0 ? '#7fb2ff' : t <= 12 ? '#57e08f' : t <= 22 ? '#ffb15c' : '#ff5a3a');
+const flightTone = (alt) => (alt !== null && alt < 2500 ? '#57e08f' : '#7fb2ff');
 
 const timeAgo = (ms) => {
   const s = Math.max(0, Math.round((Date.now() - ms) / 1000));
@@ -94,11 +95,16 @@ const timeAgo = (ms) => {
 const clockOf = (ms) => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
 const tooltip = (title, sub) =>
-  `<div style="font:12px/1.5 ui-sans-serif,system-ui;color:#e9f3f4;background:rgba(7,17,21,.94);border:1px solid rgba(255,255,255,.12);border-radius:9px;padding:8px 10px;max-width:230px"><strong style="font-weight:600">${title}</strong><br><span style="color:#9fb4b9">${sub}</span></div>`;
+  `<div style="font:12px/1.5 ui-sans-serif,system-ui;color:#f6f2ee;background:rgba(7,17,21,.94);border:1px solid rgba(255,255,255,.12);border-radius:9px;padding:8px 10px;max-width:230px"><strong style="font-weight:600">${title}</strong><br><span style="color:#b5aea6">${sub}</span></div>`;
 
 /* ── state ───────────────────────────────────────────────── */
+/* Every live layer is drawn on the globe at the same time. Nothing has to
+   be switched on and no command is needed to see the data. */
+const ALL_ON = true;
+
 const state = {
   layer: 'cameras',
+  visible: new Set(LIVE_LAYERS),
   countries: [],
   borders: [],
   category: 'All',
@@ -196,12 +202,12 @@ function initGlobe() {
   globe = Globe()(host)
     .width(window.innerWidth)
     .height(window.innerHeight)
-    .backgroundColor('#050a0d')
+    .backgroundColor('#08080b')
     .backgroundImageUrl('assets/textures/night-sky.png')
     .globeImageUrl('assets/textures/earth-8k-day.jpg')
     .bumpImageUrl('assets/textures/earth-topology.png')
     .showAtmosphere(true)
-    .atmosphereColor('#67d8ff')
+    .atmosphereColor('#ff7d55')
     .atmosphereAltitude(0.18)
     .htmlElementsData([])
     .htmlLat((d) => d.lat)
@@ -211,7 +217,7 @@ function initGlobe() {
     .htmlTransitionDuration(0)
     .pathsData([])
     .pathPoints((d) => d)
-    .pathColor(() => 'rgba(158, 226, 238, 0.30)')
+    .pathColor(() => 'rgba(255, 176, 158, 0.30)')
     .pathStroke(() => 0.26)
     .pathTransitionDuration(0)
     .pathResolution(3);
@@ -351,6 +357,7 @@ async function loadFeed(layer, force) {
   try {
     const rows = await FEEDS[layer]();
     f.rows = rows;
+    if (layer === 'flights') captureFlightBases(rows);
     f.error = null;
     f.updated = Date.now();
   } catch (err) {
@@ -370,16 +377,145 @@ async function loadFeed(layer, force) {
 }
 
 function scheduleRefresh(layer) {
-  clearInterval(refreshTimer);
-  refreshTimer = null;
   const meta = LAYERS[layer];
   if (!meta || !meta.live) return;
-  refreshTimer = setInterval(() => loadFeed(layer, true), meta.interval);
+  const existing = refreshTimers.get(layer);
+  if (existing) clearInterval(existing);
+  refreshTimers.set(layer, setInterval(() => loadFeed(layer, true), meta.interval));
+}
+
+/* ── every layer at once ─────────────────────────────────── */
+function captureFlightBases(rows) {
+  const now = Date.now();
+  rows.forEach((f) => {
+    if (typeof f.lat !== 'number' || typeof f.lng !== 'number') return;
+    flightBase.set(f.id, { lat: f.lat, lng: f.lng, t: now, speed: f.speed, heading: f.heading });
+  });
+}
+
+/* Aircraft glide between updates: the last reported position is carried
+   forward along its own track and speed. Nothing is invented — it is the
+   aircraft's own reported heading and ground speed. */
+function flightPosition(f) {
+  const b = flightBase.get(f.id);
+  if (!b) return { lat: f.lat, lng: f.lng };
+  const dt = Math.min(180, Math.max(0, (Date.now() - b.t) / 1000));
+  if (!b.speed || typeof b.heading !== 'number') return { lat: b.lat, lng: b.lng };
+  const metres = ((b.speed * 1000) / 3600) * dt;
+  const rad = (b.heading * Math.PI) / 180;
+  const dLat = (Math.cos(rad) * metres) / 111320;
+  const dLng = (Math.sin(rad) * metres) / (111320 * Math.max(0.2, Math.cos((b.lat * Math.PI) / 180)));
+  return { lat: b.lat + dLat, lng: b.lng + dLng };
+}
+
+function trackedTotal() {
+  let n = 0;
+  state.visible.forEach((kind) => {
+    if (kind === 'cameras') {
+      n += filteredCameras().length;
+      return;
+    }
+    const f = feedOf(kind);
+    if (f) n += f.rows.length;
+  });
+  return n;
+}
+
+function renderAll() {
+  if (!globe || !ALL_ON) return;
+
+  const points = [];
+  const rings = [];
+  let news = [];
+
+  if (state.visible.has('cameras')) {
+    filteredCameras().forEach((c) => points.push({
+      kind: 'camera', data: c, lat: c.lat, lng: c.lng, alt: 0.004,
+      color: '#ff5a3a', radius: 0.024,
+      label: tooltip(c.name, `${c.city} · live camera`)
+    }));
+  }
+
+  if (state.visible.has('flights')) {
+    feedOf('flights').rows.forEach((f) => {
+      const p = flightPosition(f);
+      points.push({
+        kind: 'flight', data: f, lat: p.lat, lng: p.lng, alt: 0.014,
+        color: flightTone(f.altitude), radius: 0.12,
+        label: tooltip(
+          f.callsign || f.id,
+          `${f.type} · ${f.altitude !== null ? `${f.altitude.toLocaleString()} m` : 'altitude n/a'}`
+        )
+      });
+    });
+  }
+
+  if (state.visible.has('quakes')) {
+    feedOf('quakes').rows.forEach((q) => {
+      const tone = quakeTone(q.mag);
+      const row = {
+        kind: 'quake', data: q, lat: q.lat, lng: q.lng, alt: 0.006,
+        color: tone, radius: 0.08 + Math.max(0, q.mag - 3) * 0.12,
+        label: tooltip(`M ${q.mag.toFixed(1)}`, q.place),
+        ringColor: hexToRgba(tone, 0.45),
+        ringMax: 0.9 + Math.max(0, q.mag - 3) * 0.7,
+        ringRepeat: Math.max(700, 2400 - q.mag * 240)
+      };
+      points.push(row);
+      rings.push(row);
+    });
+  }
+
+  if (state.visible.has('weather')) {
+    feedOf('weather').rows.forEach((w) => points.push({
+      kind: 'weather', data: w, lat: w.lat, lng: w.lng, alt: 0.021,
+      color: tempTone(w.temp), radius: 0.19,
+      label: tooltip(`${w.city} · ${w.temp}°C`, w.condition)
+    }));
+  }
+
+  if (state.visible.has('iss')) {
+    feedOf('iss').rows.forEach((p) => {
+      const row = {
+        kind: 'iss', data: p, lat: p.lat, lng: p.lng, alt: 0.032,
+        color: '#ffb15c', radius: 0.3,
+        label: tooltip('International Space Station', 'Tracked live'),
+        ringColor: hexToRgba('#ffb15c', 0.5), ringMax: 1.8, ringRepeat: 2000
+      };
+      points.push(row);
+      rings.push(row);
+    });
+  }
+
+  if (state.visible.has('news')) news = feedOf('news').rows;
+
+  globe
+    .pointsData(points)
+    .pointLat((d) => d.lat)
+    .pointLng((d) => d.lng)
+    .pointAltitude((d) => d.alt)
+    .pointRadius((d) => d.radius)
+    .pointColor((d) => d.color)
+    .pointLabel((d) => d.label)
+    .onPointClick((d) => selectItem(d.kind, d.data))
+    .ringsData(rings)
+    .ringColor((d) => d.ringColor)
+    .ringMaxRadius((d) => d.ringMax)
+    .ringRepeatPeriod((d) => d.ringRepeat)
+    .htmlElementsData(news)
+    .htmlElement(newsPinEl)
+    .htmlAltitude(() => 0.012);
+
+  const total = trackedTotal();
+  const counter = $('#resultCount');
+  if (counter) counter.textContent = `${total.toLocaleString()} live objects`;
+  updateLayerPanel();
 }
 
 /* ── rendering ───────────────────────────────────────────── */
 function renderLayer() {
   if (!globe) return;
+  if (ALL_ON) return renderAll();
   const layer = state.layer;
 
   globe.htmlElementsData([]).pointsData([]).ringsData([]);
@@ -392,7 +528,7 @@ function renderLayer() {
       .pointsData(list)
       .pointRadius(0.028)
       .pointResolution(8)
-      .pointColor(() => '#46d9ff')
+      .pointColor(() => '#ff5a3a')
       .pointAltitude(0.004)
       .pointLabel((d) => tooltip(d.name, `${d.city} · live camera`))
       .onPointClick((d) => selectItem('camera', d));
@@ -447,9 +583,9 @@ function renderLayer() {
   } else if (layer === 'iss') {
     const rows = feedOf('iss').rows.map((p) => ({
       ...p,
-      color: '#ffd166',
+      color: '#ffb15c',
       radius: 0.34,
-      ringColor: 'rgba(255, 209, 102, 0.55)',
+      ringColor: 'rgba(255, 177, 92, 0.55)',
       ringMax: 1.8,
       ringRepeat: 2000
     }));
@@ -507,8 +643,11 @@ function updateLayerPanel() {
   }
 
   const count = isCameras ? filteredCameras().length : (f ? f.rows.length : 0);
-  $('#resultCount').textContent = `${count} ${count === 1 ? meta.noun : meta.plural}`;
-  $('#bLayer').innerHTML = `${meta.label} <em>· ${count} live · ${meta.source}</em>`;
+  $('#resultCount').textContent = ALL_ON
+    ? `${trackedTotal().toLocaleString()} live objects`
+    : `${count} ${count === 1 ? meta.noun : meta.plural}`;
+  const shown = ALL_ON ? `${state.visible.size} layers` : meta.label;
+  $('#bLayer').innerHTML = `${shown} <em>· ${trackedTotal().toLocaleString()} live objects</em>`;
 }
 
 function updateBarFromLayer() {
@@ -525,6 +664,7 @@ function updateBarFromLayer() {
 function closeDetail() {
   $('#detailEmpty').hidden = false;
   $('#detail').hidden = true;
+  clearMedia();
 }
 
 function placeOf(kind, item) {
@@ -563,6 +703,67 @@ function selectItem(kind, raw) {
   }
 }
 
+/* ── live picture inside the detail panel ────────────────── */
+let mediaTimer = null;
+
+const escAttr = (s) =>
+  String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function clearMedia() {
+  clearInterval(mediaTimer);
+  mediaTimer = null;
+  const host = $('#dMedia');
+  if (host) {
+    host.hidden = true;
+    host.innerHTML = '';
+  }
+}
+
+/* Shows the camera's current frame right in the panel and keeps it fresh,
+   so nothing has to be opened to see the camera working. */
+function renderMedia(item) {
+  const host = $('#dMedia');
+  if (!host) return;
+  clearInterval(mediaTimer);
+  mediaTimer = null;
+
+  if (!item || item._kind !== 'camera') {
+    host.hidden = true;
+    host.innerHTML = '';
+    return;
+  }
+
+  const id = encodeURIComponent(item.id);
+  host.hidden = false;
+  host.innerHTML = `<a class="media-live" href="watch.html?camera=${id}" title="Open the full viewer">
+      <img id="dImg" alt="Live view: ${escAttr(item.name)}" decoding="async" />
+      <span class="media-tag"><i></i>LIVE</span>
+      <span class="media-time" id="dImgTime">connecting…</span>
+      <span class="media-open">Open viewer ↗</span>
+    </a>`;
+
+  const img = $('#dImg');
+  const stamp = $('#dImgTime');
+
+  const tick = () => {
+    const t = Date.now();
+    img.onload = () => {
+      if (stamp) {
+        stamp.textContent = `updated ${new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
+      }
+      img.classList.remove('is-stale');
+    };
+    img.onerror = () => {
+      if (stamp) stamp.textContent = 'camera offline — retrying';
+      img.classList.add('is-stale');
+    };
+    img.src = `/api/camera-image?id=${id}&t=${t}`;
+  };
+
+  tick();
+  mediaTimer = setInterval(tick, 6000);
+}
+
 function renderDetail(b, item) {
   $('#detailEmpty').hidden = true;
   $('#detail').hidden = false;
@@ -579,6 +780,8 @@ function renderDetail(b, item) {
     .join('');
   $('#dActions').innerHTML = b.actions || '';
   $('#dNote').textContent = b.note || '';
+
+  renderMedia(item);
 
   const view = $('#dActions [data-act="view"]');
   if (view) view.addEventListener('click', () => {
@@ -716,15 +919,37 @@ function reportModal() {
 
 /* ── layer switching ─────────────────────────────────────── */
 function setLayer(layer) {
-  if (!LAYERS[layer] || state.layer === layer) return;
+  if (!LAYERS[layer]) return;
+  state.visible.add(layer);
   state.layer = layer;
   state.selected = null;
-  $$('.layer-pill').forEach((b) => b.classList.toggle('on', b.dataset.layer === layer));
+  $$('.layer-pill').forEach((b) => b.classList.toggle('on', state.visible.has(b.dataset.layer)));
   closeDetail();
   renderLayer();
   updateBar({ country: '—', city: '—', lat: null, lng: null });
   loadFeed(layer);
   scheduleRefresh(layer);
+}
+
+/* Pills show and hide a layer; the globe always carries the rest. */
+function toggleLayer(layer) {
+  if (!LAYERS[layer]) return;
+  if (state.visible.has(layer)) {
+    if (state.visible.size === 1) {
+      toast('At least one layer stays on.');
+      return;
+    }
+    state.visible.delete(layer);
+  } else {
+    state.visible.add(layer);
+    loadFeed(layer);
+    scheduleRefresh(layer);
+  }
+  state.layer = state.visible.has(layer) ? layer : [...state.visible][0];
+  const btn = $(`.layer-pill[data-layer="${layer}"]`);
+  if (btn) btn.classList.toggle('on', state.visible.has(layer));
+  renderLayer();
+  updateLayerPanel();
 }
 
 function updateBar({ country, city, lat, lng }) {
@@ -942,7 +1167,7 @@ function applySearch(rawQuery) {
 /* ── nav + misc wiring ───────────────────────────────────── */
 function wireUI() {
   $$('.layer-pill').forEach((btn) =>
-    btn.addEventListener('click', () => setLayer(btn.dataset.layer))
+    btn.addEventListener('click', () => toggleLayer(btn.dataset.layer))
   );
 
   const searchInput = $('#searchInput');
@@ -1059,7 +1284,7 @@ function wireUI() {
       }
       if (nav === 'about') {
         openModal(
-          'About World Eye',
+          'About K2',
           `<p>One planet, looked at layer by layer: live aircraft, live seismic activity, current weather, the space station overhead, recent world events and a directory of camera locations.</p>
            <p>Flights come from the adsb.fi community ADS-B network, quakes from the USGS catalogue, weather from Open-Meteo, the station from WhereTheISS.at and headlines from Wikipedia. Each layer states its source.</p>
            <p>Camera video is not connected yet. Nothing on this site pretends to be a live camera.</p>`,
@@ -1138,15 +1363,30 @@ async function boot() {
   const params = new URLSearchParams(location.search);
   const wantedLayer = params.get('layer');
 
+  $$('.layer-pill').forEach((b) => b.classList.add('on'));
+
   if (wantedLayer && LAYERS[wantedLayer] && wantedLayer !== state.layer) {
     setLayer(wantedLayer);
   } else {
-    // the requested layer is already active, so start its feed by hand
     renderLayer();
-    loadFeed(state.layer);
-    scheduleRefresh(state.layer);
     if (wantedLayer === 'cameras') setTimeout(() => flyTo(40.7128, -74.006, 0.35, 1800), 900);
   }
+
+  // every feed starts by itself, and the globe keeps moving between updates
+  LIVE_LAYERS.forEach((key) => {
+    loadFeed(key);
+    scheduleRefresh(key);
+  });
+  setInterval(() => renderAll(), 1000);
+
+  // small read-only hook for checking live state from the console
+  window.K2_TRACE = {
+    total: trackedTotal,
+    flight(id) {
+      const f = feedOf('flights').rows.find((r) => r.id === id) || feedOf('flights').rows[0];
+      return f ? { id: f.id, ...flightPosition(f) } : null;
+    }
+  };
 
   const wanted = params.get('camera');
   if (wanted) {

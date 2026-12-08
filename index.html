@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>WORLD EYE — The planet, moment by moment</title>
+<title>K2 — The planet, moment by moment</title>
 <meta name="description" content="Live layers over a 3D Earth: aircraft, earthquakes, weather, the ISS and world headlines, plus a camera directory." />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2213%22 fill=%22%23031019%22 stroke=%22%2346d9ff%22 stroke-width=%222%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%225%22 fill=%22%2346d9ff%22/%3E%3C/svg%3E" />
-<link rel="stylesheet" href="styles.css?v=3" />
-<link rel="stylesheet" href="hud.css?v=3" />
+<link rel="stylesheet" href="styles.css?v=8" />
+<link rel="stylesheet" href="hud.css?v=8" />
 </head>
 <body>
 
@@ -51,9 +51,9 @@
 </div>
 
 <header class="topbar">
-  <a class="brand" href="#" aria-label="World Eye home">
+  <a class="brand" href="#" aria-label="K2 home">
     <span class="brand-mark"></span>
-    <span class="brand-text">WORLD<span>EYE</span></span>
+    <span class="brand-text">K<span>2</span></span>
   </a>
 
   <nav class="nav" id="nav">
@@ -188,6 +188,8 @@
     <h2 id="dName">—</h2>
     <p class="detail-place" id="dPlace">—</p>
 
+    <div class="detail-media" id="dMedia" hidden></div>
+
     <dl class="facts" id="dFacts"></dl>
 
     <div class="detail-actions" id="dActions"></div>
@@ -252,8 +254,8 @@
 
 <script src="assets/vendor/globe.gl.min.js"></script>
 <script src="assets/data/cameras-data.js?v=3"></script>
-<script src="assets/js/feeds.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="assets/js/feeds.js?v=9"></script>
+<script src="app.js?v=9"></script>
 <script src="voice.js?v=1"></script>
 </body>
 </html>

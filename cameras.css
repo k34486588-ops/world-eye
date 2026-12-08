@@ -1,4 +1,4 @@
-/* WORLD EYE — Public Cameras grid page (extends the Aurora theme) */
+/* K2 — Public Cameras grid page (extends the Aurora theme) */
 
 body.page-grid {
   overflow-y: auto;
@@ -84,7 +84,7 @@ body.page-grid {
   backdrop-filter: blur(18px) saturate(140%);
   transition: transform .2s ease, border-color .2s ease;
 }
-.cam-card:hover { transform: translateY(-3px); border-color: rgba(79,227,176,.26); }
+.cam-card:hover { transform: translateY(-3px); border-color: rgba(87, 224, 143,.26); }
 
 /* thumbnail: a designed placeholder, never a pretend video frame */
 .cam-shot {
@@ -98,7 +98,7 @@ body.page-grid {
   display: grid;
   place-items: center;
   border-bottom: 1px solid rgba(255,255,255,.06);
-  background: linear-gradient(150deg, #0c1a20, #081116 65%, #0a1c1e);
+  background: linear-gradient(150deg, #0a0a0e, #09090c 65%, #0b0b0f);
   overflow: hidden;
 }
 .cam-thumb::before {
@@ -117,16 +117,16 @@ body.page-grid {
   position: absolute;
   inset: auto 0 0 0;
   height: 48%;
-  background: linear-gradient(to top, rgba(3,8,10,.55), transparent);
+  background: linear-gradient(to top, rgba(8, 8, 11,.55), transparent);
 }
 
-.cam-thumb.cat-harbour { background: linear-gradient(150deg, #0c2b34, #071a20 62%, #0e3a38); }
-.cam-thumb.cat-city    { background: linear-gradient(150deg, #101f2a, #0a1620 66%, #102a2b); }
-.cam-thumb.cat-weather { background: linear-gradient(150deg, #12222e, #0a1620 60%, #0f2a33); }
-.cam-thumb.cat-tourism { background: linear-gradient(150deg, #231a30, #101225 62%, #12202b); }
-.cam-thumb.cat-mountain{ background: linear-gradient(150deg, #182031, #0b1420 60%, #0e2029); }
-.cam-thumb.cat-beach   { background: linear-gradient(150deg, #0b2b2b, #062022 58%, #0d2a30); }
-.cam-thumb.cat-traffic { background: linear-gradient(150deg, #2a2114, #14100c 60%, #1d1a12); }
+.cam-thumb.cat-harbour { background: linear-gradient(150deg, #121216, #0b0b0f 62%, #111116); }
+.cam-thumb.cat-city    { background: linear-gradient(150deg, #101014, #0b0b0f 66%, #101014); }
+.cam-thumb.cat-weather { background: linear-gradient(150deg, #131317, #0b0b0f 60%, #09090c); }
+.cam-thumb.cat-tourism { background: linear-gradient(150deg, #1a1620, #121216 62%, #121216); }
+.cam-thumb.cat-mountain{ background: linear-gradient(150deg, #15151a, #0c0c11 60%, #0f0f13); }
+.cam-thumb.cat-beach   { background: linear-gradient(150deg, #101014, #0b0b10 58%, #101015); }
+.cam-thumb.cat-traffic { background: linear-gradient(150deg, #211a14, #141010 60%, #171412); }
 
 .cam-thumb-note {
   position: relative;
@@ -158,9 +158,9 @@ body.page-grid {
   font-size: 8.5px;
   letter-spacing: .16em;
   text-transform: uppercase;
-  color: #ffe6a8;
-  background: rgba(255,209,102,.12);
-  border: 1px solid rgba(255,209,102,.28);
+  color: #ffe8c4;
+  background: rgba(255, 177, 92,.12);
+  border: 1px solid rgba(255, 177, 92,.28);
 }
 
 .cam-body {
@@ -205,14 +205,14 @@ body.page-grid {
   gap: 7px;
   padding: 8px 13px;
   border-radius: 10px;
-  border: 1px solid rgba(79,227,176,.28);
-  background: rgba(79,227,176,.1);
+  border: 1px solid rgba(87, 224, 143,.28);
+  background: rgba(87, 224, 143,.1);
   color: var(--teal);
   font-size: 12px;
   text-decoration: none;
   transition: background .18s, border-color .18s;
 }
-.cam-link:hover { background: rgba(79,227,176,.18); border-color: rgba(79,227,176,.42); }
+.cam-link:hover { background: rgba(87, 224, 143,.18); border-color: rgba(87, 224, 143,.42); }
 
 .cam-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .cam-links .cam-link { margin-top: 0; }

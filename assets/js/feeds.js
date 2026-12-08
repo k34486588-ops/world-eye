@@ -5,7 +5,7 @@
    it failed — it never gets stand-in data.
 
      flights  adsb.fi community ADS-B network (via /api/flights)
-     news     GDELT global article index
+     news     Wikipedia Current events (via the MediaWiki API)
      quakes   USGS earthquake catalogue
      weather  Open-Meteo current conditions
      iss      WhereTheISS.at
@@ -106,27 +106,15 @@ window.WORLD_FEEDS = (() => {
     /* Wikipedia Current events: the day's logged world events, located
        through the coordinates of the articles each entry links to. */
     async news() {
-      const days = [0, 1, 2].map((back) => {
-        const d = new Date();
-        d.setUTCDate(d.getUTCDate() - back);
-        return d;
-      });
-      const monthName = (d) => d.toLocaleString('en-US', { month: 'long', timeZone: 'UTC' });
+      const parsePage = (title) =>
+        getJSON(
+          'https://en.wikipedia.org/w/api.php?action=parse&page=' + encodeURIComponent(title) +
+            '&prop=text&format=json&origin=*&formatversion=2'
+        ).catch(() => null);
 
-      const pages = await Promise.all(
-        days.map((d) =>
-          getJSON(
-            'https://en.wikipedia.org/w/api.php?action=parse&page=' +
-              encodeURIComponent(`Portal:Current_events/${d.getUTCFullYear()}_${monthName(d)}_${d.getUTCDate()}`) +
-              '&prop=text&format=json&origin=*&formatversion=2'
-          ).catch(() => null)
-        )
-      );
-
-      const items = [];
-      pages.forEach((page, di) => {
-        const html = page && page.parse && page.parse.text;
-        if (!html) return;
+      const collect = (html, dayLabel) => {
+        const out = [];
+        if (!html) return out;
         const doc = new DOMParser().parseFromString(html, 'text/html');
         [...doc.querySelectorAll('li')].forEach((li, index) => {
           const first = li.querySelector('a[title]');
@@ -141,14 +129,35 @@ window.WORLD_FEEDS = (() => {
             .map((a) => a.getAttribute('title'))
             .filter((t) => t && !/^(Special|Portal|File|Category|Help|Wikipedia):/.test(t));
           if (!links.length) return;
-          items.push({
-            id: `ce-${di}-${index}`,
-            headline: text,
-            links,
-            day: days[di].toISOString().slice(0, 10)
-          });
+          out.push({ id: `ce-${dayLabel}-${index}`, headline: text, links, day: dayLabel });
         });
+        return out;
+      };
+
+      const monthName = (d) => d.toLocaleString('en-US', { month: 'long', timeZone: 'UTC' });
+      const days = [0, 1, 2].map((back) => {
+        const d = new Date();
+        d.setUTCDate(d.getUTCDate() - back);
+        return d;
       });
+
+      const pages = await Promise.all(
+        days.map((d) => parsePage(`Portal:Current_events/${d.getUTCFullYear()}_${monthName(d)}_${d.getUTCDate()}`))
+      );
+
+      let items = [];
+      pages.forEach((page, di) => {
+        const html = page && page.parse && page.parse.text;
+        items.push(...collect(html, days[di].toISOString().slice(0, 10)));
+      });
+
+      /* The device clock can be wrong, or ahead of Wikipedia, and then the dated
+         pages simply do not exist. The undated portal always shows whatever
+         Wikipedia itself treats as the current day, so it is the safety net. */
+      if (!items.length) {
+        const portal = await parsePage('Portal:Current_events');
+        items = collect(portal && portal.parse && portal.parse.text, new Date().toISOString().slice(0, 10));
+      }
 
       if (!items.length) throw new Error('no events listed');
 
