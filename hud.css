@@ -1029,3 +1029,21 @@ h1#dName, .page-title { color: #fff2ec; }
 }
 .media-live:hover { border-color: rgba(255, 90, 58, .75); }
 @keyframes mediaPulse { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+
+/* readable captions over bright camera frames (phones especially) */
+.media-live::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 52px;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(to top, rgba(4, 4, 6, .88), rgba(4, 4, 6, 0));
+}
+.media-time, .media-open, .media-tag { z-index: 2; }
+@media (max-width: 520px) {
+  .media-time { font-size: 9px; }
+  .media-open { font-size: 9px; }
+}
