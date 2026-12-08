@@ -1,0 +1,39 @@
+name: Import site files
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Mirror the published site
+        run: |
+          set -euo pipefail
+          BASE=https://world-eye-aw5sxy.freebuff.site
+          FILES="index.html cameras.html watch.html app.js cameras.js watch.js voice.js
+                 styles.css hud.css cameras.css watch.css server.py worker.js sites.manifest.json README.md
+                 assets/js/feeds.js assets/data/cameras-data.js assets/data/countries.json assets/data/borders.json
+                 assets/textures/earth-8k-day.jpg assets/textures/earth-blue-marble.jpg assets/textures/earth-night.jpg
+                 assets/textures/night-sky.png assets/textures/earth-topology.png assets/textures/CREDITS.txt
+                 assets/vendor/globe.gl.min.js docs/preview.png"
+          for f in $FILES; do
+            mkdir -p "$(dirname "$f")"
+            curl -fsSL --retry 3 "$BASE/$f" -o "$f"
+            echo "fetched $f ($(stat -c%s "$f") bytes)"
+          done
+
+      - name: Commit
+        run: |
+          git config user.name "world-eye-bot"
+          git config user.email "actions@github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "nothing to import"; exit 0; fi
+          git commit -m "Import published site [skip ci]"
+          git push
